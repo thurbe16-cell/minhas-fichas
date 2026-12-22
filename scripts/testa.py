@@ -130,7 +130,18 @@ def testa(novo_ctx, url):
     ok('avisa o que não reconheceu', 'Não achei' in g.inner_text('#pnl'), g.inner_text('#pnl'))
     g.keyboard.press('Enter')
     j = next(x for x in salvo(g).values() if x['k'] == 'j')
-    ok('digitação registra só os reconhecidos', len(j['ex']) == 2, j['ex'])
+    ok('digitação registra só os reconhecidos', len(j['ex']) == 1 and j['ref']['c']['it'][0]['c'] == 1, j)
+    ok('alimento do plano não conta duas vezes', all(x['i'] != '488' for x in j['ex']), j['ex'])
+    g.click('[data-a=cpDesfaz]')
+    j = next(x for x in salvo(g).values() if x['k'] == 'j')
+    ok('desfazer volta o plano como estava', not j['ex'] and not any(i.get('c') for i in j['ref']['c']['it']), j)
+    g.fill('#dq', '3 ovos, 2 ovos')
+    g.keyboard.press('Enter')
+    j = next(x for x in salvo(g).values() if x['k'] == 'j')
+    ok('quantidade digitada vale no plano e a sobra vira extra', j['ref']['c']['it'][0]['g'] == 150 and [x['g'] for x in j['ex']] == [100], j)
+    ids = {str(x['i']): x['n'] for x in json.loads((R / 'exercicios.json').read_text())}
+    ex = [e for p in json.loads((R / 'prontas.json').read_text()) for d in p['dias'].values() for f in d for e in f['ex']]
+    ok('fichas prontas só usam exercícios do catálogo', all(ids.get(e['i']) == e['n'] for e in ex))
 
     g.click('nav [data-v=fichas]')
     g.click('.fixo [data-a=vai]')

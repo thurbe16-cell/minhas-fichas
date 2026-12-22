@@ -18,6 +18,7 @@ O GitHub Pages serve a raiz da branch `main`, então um push nela já muda o sit
 - Só entra quem ele libera, com código de uso único gerado em Perfil, "Quem pode entrar". O código também serve para quem esqueceu a senha, porque o e-mail grátis do Supabase só chega a membros da equipe. Se ele mesmo perder a senha, gere um código novo para a linha `dono` de `interno.liberados`.
 - `servidor/` guarda a cópia do que está no Supabase. Mudou lá, atualize aqui. São dados de saúde: confira com duas contas que uma não lê a outra.
 - Quem marca transtorno alimentar no cadastro (`semI()`) não vê calorias nem meta em nenhuma tela, porque esses números podem fazer mal a essa pessoa. Vale também para telas novas.
+- Ele não quer acompanhamento de ciclo menstrual no app.
 - O app funciona sem internet, então tudo o que ele carrega fica neste repositório, inclusive a letra. A única conversa com fora é a da conta.
 - No iPhone, o Safari e a Tela de Início guardam dados separados. Por isso a tela de instalação vem antes do cadastro.
 - O repositório é público. A chave de assinatura do Android e o zip do projeto dela ficam fora daqui, porque quem tiver a chave consegue assinar um app falso como se fosse este.
