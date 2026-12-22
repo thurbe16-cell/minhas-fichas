@@ -25,6 +25,8 @@ python3 scripts/testa.py --foto 'nav [data-v=dieta]' '[data-a=cpIt]'
 python3 scripts/testa.py --foto --tamanho 320x568 'nav [data-v=hist]'
 ```
 
+Com `--entrada`, a foto começa na tela de entrada. O teste usa um servidor de mentira; mudança em `servidor/` precisa ser conferida no Supabase de verdade, com contas de teste apagadas no fim.
+
 Passe pela parte que mudou, tente também um uso que deveria ser recusado ou desfeito, e olhe a imagem. Mudança de visual pede as larguras 320 e 390. Quando a mudança criar um comportamento novo, acrescente uma checagem em `scripts/testa.py`.
 
 O Chrome não reproduz o Safari do iPhone. Teclado, inclinação da água, vibração e a sensação da roda só ele consegue confirmar no aparelho: diga isso no resultado.

@@ -12,9 +12,12 @@ O GitHub Pages serve a raiz da branch `main`, então um push nela já muda o sit
 
 ## O que o código não mostra
 
-- Os treinos e refeições dele existem só no aparelho, no localStorage `fichas1`. Não há cópia em servidor: uma mudança de formato precisa continuar lendo o que já está salvo.
+- Os dados ficam no aparelho (localStorage `fichas1`) e na conta da pessoa, no projeto Supabase "Minhas fichas" (`wrxybqpvbjmfgvzxcpfl`). O aparelho manda e o servidor é a cópia, para funcionar sem internet. Uma mudança de formato precisa continuar lendo o que já está salvo nos dois lados.
+- O projeto Supabase "Consultório", na mesma conta, é de outro assunto: não use nem altere.
+- Só entra quem ele libera, com código de uso único gerado em Perfil, "Quem pode entrar". O código também serve para quem esqueceu a senha, porque o e-mail grátis do Supabase só chega a membros da equipe. Se ele mesmo perder a senha, gere um código novo para a linha `dono` de `interno.liberados`.
+- `servidor/` guarda a cópia do que está no Supabase. Mudou lá, atualize aqui. São dados de saúde: confira com duas contas que uma não lê a outra.
 - Quem marca transtorno alimentar no cadastro (`semI()`) não vê calorias nem meta em nenhuma tela, porque esses números podem fazer mal a essa pessoa. Vale também para telas novas.
-- O app funciona sem internet, então tudo o que ele carrega fica neste repositório, inclusive a letra.
+- O app funciona sem internet, então tudo o que ele carrega fica neste repositório, inclusive a letra. A única conversa com fora é a da conta.
 - No iPhone, o Safari e a Tela de Início guardam dados separados. Por isso a tela de instalação vem antes do cadastro.
 - O repositório é público. A chave de assinatura do Android e o zip do projeto dela ficam fora daqui, porque quem tiver a chave consegue assinar um app falso como se fosse este.
 - Os créditos do README e do app (MoveKit, TACO, Saira) são exigidos pelas licenças.

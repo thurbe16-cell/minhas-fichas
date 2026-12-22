@@ -39,14 +39,64 @@ def dados(cond=None):
     }
     return {'S': S, 'pend': {}}
 
-def abre(ctx, url, d=None):
+NUVEM = 'https://wrxybqpvbjmfgvzxcpfl.supabase.co'
+
+class Nuvem:
+    """Servidor de mentira com o mesmo comportamento do de verdade: uma conta, senha e itens por versão."""
+    def __init__(self):
+        self.itens, self.n, self.ligada, self.ativo, self.senha, self.codigo = {}, 0, True, True, 'senha-de-teste', 'ABCDE23456'
+
+    def sessao(self):
+        return {'access_token': 'a', 'refresh_token': 'r', 'expires_in': 3600, 'user': {'id': 'u1', 'email': 'teste@example.com'}}
+
+    def __call__(self, rota):
+        q = rota.request
+        if not self.ligada:
+            return rota.abort()
+        cors = {'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*'}
+        def diz(o, st=200):
+            rota.fulfill(status=st, headers=cors, content_type='application/json', body=json.dumps(o))
+        if q.method == 'OPTIONS':
+            return diz({})
+        c, b = q.url[len(NUVEM):], json.loads(q.post_data or 'null')
+        if c.startswith('/auth/v1/token'):
+            certo = 'refresh_token' in b or b['password'] == self.senha
+            return diz(self.sessao()) if certo else diz({'error_code': 'invalid_credentials'}, 400)
+        if c == '/functions/v1/entrada':
+            if b['codigo'].replace('-', '').upper() != self.codigo:
+                return diz({'erro': 'codigo'}, 400)
+            self.senha, self.codigo = b['senha'], None
+            return diz({'ok': True})
+        if c.startswith('/auth/v1/logout'):
+            return diz({})
+        if c.endswith('/rpc/eu'):
+            return diz([{'dono': True, 'ativo': self.ativo}])
+        if c.endswith('/rpc/convites'):
+            return diz([{'email': 'teste@example.com', 'dono': True, 'ativo': True, 'entrou': True}])
+        if c.endswith('/rpc/convida'):
+            return diz('ZZZZZ22222')
+        if c.startswith('/rest/v1/itens') and q.method == 'GET':
+            return diz(sorted(self.itens.values(), key=lambda x: x['mudou']) if 'offset=0' in c else [])
+        if c.startswith('/rest/v1/itens'):
+            for x in b:
+                if x['id'] not in self.itens or x['rev'] >= self.itens[x['id']]['rev']:
+                    self.n += 1
+                    self.itens[x['id']] = {**x, 'mudou': f'2026-12-22T12:00:00.{self.n:06d}+00:00'}
+            return diz(None, 201)
+        diz({}, 404)
+
+def abre(ctx, url, d=None, nuvem=None, conta=True):
     g = ctx.new_page()
+    g.route(NUVEM + '/**', nuvem or Nuvem())
     g.set_default_timeout(8000)
     g.on('pageerror', lambda e: erros.append(str(e)))
-    g.on('request', lambda r: None if r.url.startswith((url, 'data:', 'blob:')) else fora.append(r.url))
+    g.on('request', lambda r: None if r.url.startswith((url, NUVEM, 'data:', 'blob:')) else fora.append(r.url))
     g.clock.install(time='2026-12-22T08:40:00-03:00')
     if d:
         g.add_init_script('if(!localStorage.fichas1)localStorage.fichas1=' + json.dumps(json.dumps(d)))
+    if conta:
+        s = {'a': 'a', 'r': 'r', 'e': 4e12, 'u': 'u1', 'm': 'teste@example.com'}
+        g.add_init_script('if(!localStorage.jaAbriu){localStorage.jaAbriu=1;localStorage["fichas-dono"]="u1";localStorage["fichas-sessao"]=' + json.dumps(json.dumps(s)) + '}')
     g.goto(url)
     return g
 
@@ -102,6 +152,8 @@ def testa(novo_ctx, url):
     g.wait_for_selector('nav')
     ok('abre sem internet com os dados', salvo(g).keys() == antes.keys())
 
+    testa_conta(novo_ctx, url)
+
     g = abre(novo_ctx(), url, dados('trans'))
     telas = {}
     g.click('nav [data-v=dieta]')
@@ -120,9 +172,77 @@ def testa(novo_ctx, url):
     ok('nenhum erro na página', not erros, erros)
     ok('nada carregado de fora', not fora, sorted(set(fora)))
 
+def testa_conta(novo_ctx, url):
+    n = Nuvem()
+    def entra(g, senha):
+        g.fill('.ent [name=email]', 'teste@example.com')
+        g.fill('.ent [name=senha]', senha)
+        g.click('.ent .b')
+
+    # aparelho que já tinha dados de antes das contas
+    c1 = novo_ctx()
+    g = abre(c1, url, dados(), n, conta=False)
+    g.wait_for_selector('.ent')
+    ok('sem conta, pede para entrar', g.evaluate("document.querySelector('#app').inert"))
+    entra(g, 'errada')
+    g.wait_for_function("document.querySelector('.er').textContent.includes('não confere')")
+    ok('senha errada é recusada', not n.itens)
+    g.click('[data-e=cod]')
+    g.fill('.ent [name=codigo]', 'errado')
+    entra(g, 'minha senha nova')
+    g.wait_for_function("document.querySelector('.er').textContent.includes('Código')")
+    ok('código errado é recusado', not n.itens)
+    g.fill('.ent [name=codigo]', 'abcde-23456')
+    entra(g, 'minha senha nova')
+    g.wait_for_selector('.ent', state='detached')
+    ok('código cria a senha e entra', True)
+    ok('dados de antes sobem para a conta', {'per', 'cfg', 'd1', 'f1'} <= n.itens.keys(), list(n.itens))
+
+    # aparelho novo recebe tudo
+    g2 = abre(novo_ctx(), url, None, n, conta=False)
+    entra(g2, 'minha senha nova')
+    g2.wait_for_selector('.ent', state='detached')
+    ok('outro aparelho recebe os dados e pula o cadastro', 'f1' in salvo(g2) and not g2.locator('.cdn').count(), list(salvo(g2)))
+
+    # sem internet anota; quando volta, envia
+    n.ligada = False
+    g2.click('nav [data-v=dieta]')
+    g2.click('[data-a=cpIt] >> nth=0')
+    g2.clock.run_for(1500)
+    ok('sem internet continua anotando', not any(k.startswith('j2') for k in n.itens) and any(k.startswith('j2') for k in salvo(g2)))
+    n.ligada = True
+    g2.evaluate("dispatchEvent(new Event('online'))")
+    g2.wait_for_timeout(700)
+    ok('envia quando a internet volta', any(k.startswith('j2') for k in n.itens), list(n.itens))
+
+    # apagar em um aparelho some no outro; edição velha não vence
+    n.itens['f1'] = {'id': 'f1', 'rev': 9e12, 'dados': None, 'mudou': '2026-12-22T13:00:00+00:00'}
+    g.evaluate("dispatchEvent(new Event('online'))")
+    g.wait_for_timeout(700)
+    ok('o que foi apagado em um aparelho some no outro', 'f1' not in salvo(g) and any(k.startswith('j2') for k in salvo(g)), list(salvo(g)))
+
+    g.click('.ava')
+    g.click('[data-a=ctQuem]')
+    g.fill('#cte', 'amigo@example.com')
+    g.click('[data-a=ctLibera]')
+    g.wait_for_selector('#ctm')
+    ok('dono gera código para outra pessoa', 'ZZZZZ-22222' in g.input_value('#ctm') and 'amigo@example.com' in g.input_value('#ctm'))
+    g.click('dialog [data-a=fecha]')
+    g.wait_for_timeout(400)
+    g.click('[data-a=ctSai]')
+    g.click('[data-a=ctSaiOk]')
+    g.wait_for_selector('.ent')
+    ok('sair limpa o aparelho e guarda na conta', g.evaluate('localStorage.fichas1') is None and 'per' in n.itens)
+
+    n.ativo = False
+    g2.evaluate("dispatchEvent(new Event('online'))")
+    g2.wait_for_selector('.ent')
+    ok('quem perde o acesso volta para a entrada', 'encerrado' in g2.inner_text('.er'))
+
 def main():
     p = argparse.ArgumentParser()
     p.add_argument('--foto', action='store_true')
+    p.add_argument('--entrada', action='store_true', help='mostra a tela de entrada, sem conta')
     p.add_argument('--tamanho', default='390x844')
     p.add_argument('toques', nargs='*')
     o = p.parse_args()
@@ -134,7 +254,7 @@ def main():
         ctx = functools.partial(b.new_context, viewport={'width': w, 'height': h}, has_touch=True,
                                 timezone_id='America/Sao_Paulo', locale='pt-BR')
         if o.foto:
-            g = abre(ctx(), url, dados())
+            g = abre(ctx(), url, dados(), conta=not o.entrada)
             g.wait_for_selector('nav')
             for t in o.toques:
                 g.click(t)
