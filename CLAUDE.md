@@ -24,6 +24,8 @@ O GitHub Pages serve a raiz da branch `main`, então um push nela já muda o sit
 
 ## Desenho aprovado por ele
 
+A anilha âmbar enchendo de água é a marca: ícone e tela de entrada. Ele recusou a primeira entrada, de título, frase e dois campos, por parecer genérica.
+
 Treino em petróleo com âmbar; dieta em verde, com a tela enchendo como um copo, de baixo para cima. A água é lisa e gráfica: ele recusou versões realistas ou com textura. As rodas de números giram no ritmo das do iPhone.
 
 ## Ritmo de trabalho
