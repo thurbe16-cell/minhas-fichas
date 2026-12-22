@@ -20,10 +20,12 @@ O GitHub Pages serve a raiz da branch `main`, então um push nela já muda o sit
 - Quem marca transtorno alimentar no cadastro (`semI()`) não vê calorias nem meta em nenhuma tela, porque esses números podem fazer mal a essa pessoa. Vale também para telas novas.
 - O app começa pelo cadastro, que monta ficha e dieta sozinho (`montaTudo`). Não monta ficha para gravidez ou problema no coração, nem dieta quando `bloq()` ou `semProt()`: nesses casos pede um profissional. Alimento novo nos modelos precisa entrar em `NAO` se tiver algo que a pessoa possa não comer.
 - Ele não quer acompanhamento de ciclo menstrual no app.
-- O app funciona sem internet, então tudo o que ele carrega fica neste repositório, inclusive a letra. A única conversa com fora é a da conta.
+- O app funciona sem internet, então tudo o que ele carrega fica neste repositório, inclusive a letra. Só três coisas conversam com fora: a conta, os lembretes e a busca do produto pelo código de barras no Open Food Facts. O leitor de código (pasta `leitor/`, zxing-wasm, MIT) só é baixado quando a pessoa o abre.
+- Lembretes: o banco roda `interno.avisa()` a cada minuto e chama a função `avisos`, que envia. As chaves nasceram no servidor e ficam em `interno.chaves`; trocar a `push_privada` desliga os lembretes de todo mundo.
+- O texto de Privacidade (`privH`) descreve o que o app guarda e manda para fora. Mudou isso, mude o texto.
 - No iPhone, o Safari e a Tela de Início guardam dados separados. Por isso a tela de instalação vem antes do cadastro.
 - O repositório é público. A chave de assinatura do Android e o zip do projeto dela ficam fora daqui, porque quem tiver a chave consegue assinar um app falso como se fosse este.
-- Os créditos do README e do app (MoveKit, TACO, Saira) são exigidos pelas licenças.
+- Os créditos do README e do app (MoveKit, TACO, Open Food Facts, Saira) são exigidos pelas licenças.
 
 ## Desenho aprovado por ele
 

@@ -42,9 +42,10 @@ def dados(cond=None):
 NUVEM = 'https://wrxybqpvbjmfgvzxcpfl.supabase.co'
 
 class Nuvem:
+    dono = True
     """Servidor de mentira com o mesmo comportamento do de verdade: uma conta, senha e itens por versão."""
     def __init__(self):
-        self.itens, self.n, self.ligada, self.ativo, self.senha, self.codigo = {}, 0, True, True, 'senha-de-teste', 'ABCDE23456'
+        self.excluida, self.avisos, self.itens, self.n, self.ligada, self.ativo, self.senha, self.codigo = False, None, {}, 0, True, True, 'senha-de-teste', 'ABCDE23456'
 
     def sessao(self):
         return {'access_token': 'a', 'refresh_token': 'r', 'expires_in': 3600, 'user': {'id': 'u1', 'email': 'teste@example.com'}}
@@ -70,9 +71,19 @@ class Nuvem:
         if c.startswith('/auth/v1/logout'):
             return diz({})
         if c.endswith('/rpc/eu'):
-            return diz([{'dono': True, 'ativo': self.ativo}])
+            return diz([{'dono': self.dono, 'ativo': self.ativo}])
         if c.endswith('/rpc/convites'):
             return diz([{'email': 'teste@example.com', 'dono': True, 'ativo': True, 'entrou': True}])
+        if c.endswith('/rpc/exclui_conta'):
+            self.excluida = True
+            return diz(None)
+        if c.endswith('/rpc/chave_push'):
+            return diz('BJIlbzJHGz4GOaa6JnX3aB0tHo2chKR9hSSUikGM7hsrOmg-bJIlbzJHGz4GOaa6JnX3aB0tHo2chKR9hSSUikG')
+        if c.endswith('/rpc/liga_aparelho') or c.endswith('/rpc/testa_aviso') or '/aparelhos' in c:
+            return diz(None)
+        if c.startswith('/rest/v1/avisos'):
+            self.avisos = b
+            return diz(None, 201)
         if c.endswith('/rpc/convida'):
             return diz('ZZZZZ22222')
         if c.startswith('/rest/v1/itens') and q.method == 'GET':
@@ -90,7 +101,7 @@ def abre(ctx, url, d=None, nuvem=None, conta=True):
     g.route(NUVEM + '/**', nuvem or Nuvem())
     g.set_default_timeout(8000)
     g.on('pageerror', lambda e: erros.append(str(e)))
-    g.on('request', lambda r: None if r.url.startswith((url, NUVEM, 'data:', 'blob:')) else fora.append(r.url))
+    g.on('request', lambda r: None if r.url.startswith((url, NUVEM, 'https://world.openfoodfacts.org/', 'data:', 'blob:')) else fora.append(r.url))
     g.clock.install(time='2026-12-22T08:40:00-03:00')
     if d:
         g.add_init_script('if(!localStorage.fichas1)localStorage.fichas1=' + json.dumps(json.dumps(d)))
@@ -103,6 +114,10 @@ def abre(ctx, url, d=None, nuvem=None, conta=True):
 salvo = lambda g: g.evaluate('JSON.parse(localStorage.fichas1).S')
 
 def testa(novo_ctx, url):
+    # muitas páginas abertas deixam o Chrome lento a ponto de um clique falhar
+    def fecha():
+        for c in novo_ctx.func.__self__.contexts:
+            c.close()
     ok('sw.js em dia', versao.em_dia(), 'rode python3 scripts/versao.py')
     rastreados = subprocess.run(['git', 'ls-files'], cwd=R, capture_output=True, text=True).stdout.splitlines()
     ok('nenhum arquivo privado no repositório',
@@ -163,9 +178,15 @@ def testa(novo_ctx, url):
     g.wait_for_selector('nav')
     ok('abre sem internet com os dados', salvo(g).keys() == antes.keys())
 
+    fecha()
     testa_cadastro(novo_ctx, url)
+    fecha()
     testa_pular(novo_ctx, url)
+    fecha()
+    testa_extras(novo_ctx, url)
+    fecha()
     testa_conta(novo_ctx, url)
+    fecha()
 
     g = abre(novo_ctx(), url, dados('trans'))
     telas = {}
@@ -179,6 +200,16 @@ def testa(novo_ctx, url):
         g.wait_for_timeout(400)
         telas[sel] = g.inner_text('body')
     # 146 é o valor do ovo marcado: pega também um número que sobre sem a palavra kcal
+    g.click('nav [data-v=dieta]')
+    g.click('#cnt')
+    g.click('[data-a=dAdd] >> nth=0')
+    telas['busca'] = g.inner_text('dialog')
+    g.click('[data-a=dPega] >> nth=0')
+    telas['quantidade'] = g.inner_text('dialog')
+    g.click('dialog [data-a=fecha]')
+    g.click('[data-a=dAdd] >> nth=0')
+    g.click('[data-a=dCria]')
+    telas['criar'] = g.inner_text('dialog')
     com = [k for k, t in telas.items() if 'kcal' in t.lower() or 'caloria' in t.lower() or '146' in t]
     ok('transtorno alimentar: nenhuma tela mostra calorias', not com, com)
 
@@ -241,6 +272,94 @@ def testa_pular(novo_ctx, url):
     ok('o treino guarda o que não foi feito', len(s['ex']) == 1 and len(s['ex'][0]['sets']) == 1 and len(s['pul']) == 2 and 'fez 1 de 2' in s['pul'][1], s)
     g.click('[data-a=fimVe]')
     g.wait_for_selector('text=Não fez neste dia')
+
+def testa_extras(novo_ctx, url):
+    # trocar de exercício só hoje
+    g = abre(novo_ctx(), url, dados())
+    g.click('.fixo [data-a=vai]')
+    g.click('.amos [data-a=tTroca]')
+    novo = g.get_attribute('[data-a=tTrocaOk] >> nth=0', 'data-v')
+    g.click('[data-a=tTrocaOk] >> nth=0')
+    S = salvo(g)
+    ok('troca o exercício só no treino de hoje', S['ativo']['ex'][0]['i'] == novo != '94' and S['f1']['ex'][0]['i'] == '94' and len(S['ativo']['ex'][0]['sets']) == 2, S['ativo'])
+
+    # igual a ontem
+    d = dados()
+    d['S']['j2026-12-21'] = {'id': 'j2026-12-21', 'k': 'j', 'rev': 1, 'd': '2026-12-21', 'agua': 0, 'ex': [{'i': '182', 'n': 'Banana prata', 'g': 70}],
+                             'ref': {'c': {'n': 'Café da manhã', 'h': '07:30', 'ok': 0, 'it': [{'i': '488', 'n': 'Ovo cozido', 'g': 150, 'c': 1}, {'i': '53', 'n': 'Pão francês', 'g': 50}]}}}
+    g = abre(novo_ctx(), url, d)
+    g.click('nav [data-v=dieta]')
+    g.click('[data-a=cpOnt]')
+    c = salvo(g)['j2026-12-22']['ref']['c']
+    ok('igual a ontem repete só o que foi comido', [(x['g'], x.get('c', 0)) for x in c['it']] == [(150, 1), (50, 0)] and not c['ok'], c)
+    g.click('[data-a=cpDesfaz]')
+    g.click('#cnt')
+    g.click('[data-a=dOnt]')
+    j = salvo(g)['j2026-12-22']
+    ok('repete o dia inteiro', len(j['ex']) == 1 and j['ref']['c']['it'][0]['c'] == 1, j)
+
+    # código de barras, com o banco de produtos de mentira
+    prod = {'product': {'product_name': 'Bebida láctea', 'brands': 'Marca', 'serving_quantity': 200, 'allergens_tags': ['en:milk'],
+                        'nutriments': {'energy-kcal_100g': 83, 'proteins_100g': 2.1, 'carbohydrates_100g': 14.2, 'fat_100g': 2.2}}}
+    def banco(rota):
+        rota.fulfill(status=200 if '7891000100103' in rota.request.url else 404, headers={'access-control-allow-origin': '*'}, content_type='application/json',
+                     body=json.dumps(prod if '7891000100103' in rota.request.url else {'status': 0}))
+    d = dados()
+    d['S']['per']['rest'] = ['lact']
+    ctx = novo_ctx()
+    ctx.route('https://world.openfoodfacts.org/**', banco)
+    g = abre(ctx, url, d)
+    g.click('nav [data-v=dieta]')
+    def digita(n):
+        g.click('#dqb')
+        g.fill('.leit input', n)
+        g.click('.leit form button')
+    digita('7891000100104')
+    ok('código errado não é aceito', 'Confira' in g.inner_text('.leit p'))
+    g.click('.leit [data-l=x]')
+    digita('7891000100103')
+    g.wait_for_selector('[data-a=pSim]')
+    ok('avisa o que a pessoa não come', 'Contém leite' in g.inner_text('dialog'))
+    g.click('[data-a=pSim]')
+    g.click('[data-a=dSalva]')
+    j = salvo(g)['j2026-12-22']
+    ok('produto lido entra no dia', len(j['ex']) == 1 and j['ex'][0]['g'] == 200, j)
+    g.wait_for_timeout(500)
+    digita('78912939')
+    g.wait_for_selector('#an')
+    g.fill('#an', 'Pão da padaria')
+    g.fill('#ak', '250')
+    g.click('[data-a=dCriaOk]')
+    ok('produto novo guarda o código', any(x.get('ean') == '78912939' for x in salvo(g).values()))
+
+    # lembretes
+    n = Nuvem()
+    ctx = novo_ctx()
+    ctx.add_init_script("""{let s=null;const S={endpoint:'https://web.push.apple.com/x',toJSON:()=>({endpoint:S.endpoint,keys:{p256dh:'a',auth:'b'}}),unsubscribe:async()=>{s=null}};
+      PushManager.prototype.getSubscription=async()=>s;PushManager.prototype.subscribe=async()=>s=S;Object.defineProperty(Notification,'permission',{get:()=>'granted'});Notification.requestPermission=async()=>'granted'}""")
+    g = abre(ctx, url, dados(), n)
+    g.click('.ava')
+    g.click('[data-a=avisos]')
+    g.click('[data-a=avOk]')
+    g.wait_for_selector('[data-a=avTeste]')
+    ok('lembretes seguem os horários do plano', n.avisos and [x['h'] for x in n.avisos['refeicoes']] == ['07:30', '12:30'] and n.avisos['treino_h'] == '18:00', n.avisos)
+
+    # privacidade e excluir a conta
+    n = Nuvem()
+    n.dono = False
+    g = abre(novo_ctx(), url, dados(), n)
+    g.wait_for_selector('.ava')
+    g.wait_for_timeout(800)
+    g.click('.ava')
+    g.click('[data-a=ctFim]')
+    g.fill('#cfs', 'errada')
+    g.click('[data-a=ctFimOk]')
+    g.wait_for_timeout(500)
+    ok('senha errada não exclui a conta', not n.excluida and 'per' in salvo(g))
+    g.fill('#cfs', 'senha-de-teste')
+    g.click('[data-a=ctFimOk]')
+    g.wait_for_selector('.ent')
+    ok('excluir a conta limpa o aparelho', n.excluida and not g.evaluate("localStorage.fichas1&&JSON.parse(localStorage.fichas1).S.per") and g.evaluate("localStorage['fichas-sessao']") is None)
 
 def testa_conta(novo_ctx, url):
     n = Nuvem()
