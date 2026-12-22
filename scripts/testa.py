@@ -188,6 +188,30 @@ def testa(novo_ctx, url):
     testa_conta(novo_ctx, url)
     fecha()
 
+    # evolução: vazia, com treino feito, e medidas comparadas com a primeira
+    g = abre(novo_ctx(), url, dados())
+    g.click('nav [data-v=hist]')
+    ok('evolução abre sem nenhum treino', 'Sua semana' in g.inner_text('#app') and 'Suas medidas' in g.inner_text('#app'), g.inner_text('#app'))
+    d = dados()
+    agora = 1797939600000  # o relógio parado de abre()
+    for k, kg in ((20, 40), (0, 55)):
+        d['S'][f's{k}'] = {'id': f's{k}', 'k': 's', 'rev': 1, 'fid': 'f1', 'nome': 'Ficha', 'ini': agora - k * 864 * 10**5 - 1860000, 'fim': agora - k * 864 * 10**5 - 60000,
+                           'ex': [{'i': '94', 'n': 'x', 'meta': '8 a 10', 'sets': [{'kg': str(kg), 'r': '10', 'ok': 1}]}]}
+    d['S']['j2026-01-05'] = {'id': 'j2026-01-05', 'k': 'j', 'rev': 1, 'd': '2026-01-05', 'ref': {}, 'ex': [], 'med': {'cintura': 80}}
+    g = abre(novo_ctx(), url, d)
+    g.click('nav [data-v=hist]')
+    g.click('[data-a=pfEd]')
+    g.fill('#pf-m_cintura', '77,5')
+    g.click('[data-a=pfOk]')
+    x = g.inner_text('#app')
+    ok('evolução mostra semana, carga e medidas', all(p in x for p in ('em movimento', '40 para', '55 kg', '77,5', '−2,5', 'Bíceps')) and 'metros' not in x, x)
+    g.click('[data-a=todosH]')
+    ok('lista completa de treinos abre', g.locator('dialog .lst .ex').count() == 2)
+    g.click('dialog [data-a=fecha]')
+    g.click('[data-a=serM]')
+    ok('séries por músculo abrem', 'Peitoral' in g.inner_text('dialog'))
+    fecha()
+
     g = abre(novo_ctx(), url, dados('trans'))
     telas = {}
     g.click('nav [data-v=dieta]')

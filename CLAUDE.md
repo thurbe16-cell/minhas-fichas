@@ -37,6 +37,8 @@ Petróleo com âmbar é o padrão do treino; em Perfil, "Cor do app", cada pesso
 
 No padrão, treino em petróleo com âmbar e dieta em verde, com a tela enchendo como um copo, de baixo para cima. A água é lisa e gráfica: ele recusou versões realistas ou com textura. As rodas de números giram no ritmo das do iPhone.
 
+Na Evolução, a semana são sete copos com a mesma água, e a cor de destaque marca só o que a pessoa ganhou: ele estranhou o dia de hoje em amarelo. As medidas ficam ali; quem marca transtorno alimentar as vê só no Perfil, sem comparação em destaque.
+
 ## Ritmo de trabalho
 
 Teste o que mudou uma vez e rode o teste completo uma vez no fim. Faça o que foi pedido; se notar outra coisa que valha a pena, conte no final em vez de fazer. Para mudanças no formato dos dados salvos, confira quanto for preciso.
