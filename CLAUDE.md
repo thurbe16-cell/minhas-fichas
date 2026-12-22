@@ -22,6 +22,7 @@ O GitHub Pages serve a raiz da branch `main`, então um push nela já muda o sit
 - Ele não quer acompanhamento de ciclo menstrual no app.
 - O app funciona sem internet, então tudo o que ele carrega fica neste repositório, inclusive a letra. Só três coisas conversam com fora: a conta, os lembretes e a busca do produto pelo código de barras no Open Food Facts. O leitor de código (pasta `leitor/`, zxing-wasm, MIT) só é baixado quando a pessoa o abre.
 - Lembretes: o banco roda `interno.avisa()` a cada minuto e chama a função `avisos`, que envia. As chaves nasceram no servidor e ficam em `interno.chaves`; trocar a `push_privada` desliga os lembretes de todo mundo.
+- Cópia de segurança: o banco roda `interno.copia_dia()` às 3h37 de Brasília e guarda 7 dias em `interno.copias`. `select interno.restaura('email', 'AAAA-MM-DD')` traz de volta os dados daquele dia. Ela fica no mesmo projeto, então não protege se o projeto inteiro for perdido.
 - O texto de Privacidade (`privH`) descreve o que o app guarda e manda para fora. Mudou isso, mude o texto.
 - No iPhone, o Safari e a Tela de Início guardam dados separados. Por isso a tela de instalação vem antes do cadastro.
 - O repositório é público. A chave de assinatura do Android e o zip do projeto dela ficam fora daqui, porque quem tiver a chave consegue assinar um app falso como se fosse este.
