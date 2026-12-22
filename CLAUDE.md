@@ -39,6 +39,8 @@ No padrão, treino em petróleo com âmbar e dieta em verde, com a tela enchendo
 
 Na Evolução, a semana são sete copos com a mesma água, e a cor de destaque marca só o que a pessoa ganhou: ele estranhou o dia de hoje em amarelo. As medidas ficam ali; quem marca transtorno alimentar as vê só no Perfil, sem comparação em destaque.
 
+No fim do treino, a montanha é a semana: a bandeira sobe a cada treino e o topo são os dias que a pessoa marcou no cadastro. Ele não quis mais um copo ali, porque já há dois no app.
+
 ## Ritmo de trabalho
 
 Teste o que mudou uma vez e rode o teste completo uma vez no fim. Faça o que foi pedido; se notar outra coisa que valha a pena, conte no final em vez de fazer. Para mudanças no formato dos dados salvos, confira quanto for preciso.

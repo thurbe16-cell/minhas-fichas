@@ -169,6 +169,8 @@ def testa(novo_ctx, url):
                 break
         g.wait_for_timeout(150)
     g.click('[data-a=conclui]')
+    x = g.inner_text('.mnt')
+    ok('fim do treino mostra a semana, sem metros', 'Faltam 3 treinos para o topo' in x and '1 de 4' in x and ' m\n' not in x, x)
     ok('treino completo fica salvo', any(x['k'] == 's' for x in salvo(g).values()))
 
     g.evaluate('navigator.serviceWorker.ready.then(()=>1)')
