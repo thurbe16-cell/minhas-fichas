@@ -163,6 +163,7 @@ def testa(novo_ctx, url):
     g.wait_for_selector('nav')
     ok('abre sem internet com os dados', salvo(g).keys() == antes.keys())
 
+    testa_cadastro(novo_ctx, url)
     testa_conta(novo_ctx, url)
 
     g = abre(novo_ctx(), url, dados('trans'))
@@ -182,6 +183,37 @@ def testa(novo_ctx, url):
 
     ok('nenhum erro na página', not erros, erros)
     ok('nada carregado de fora', not fora, sorted(set(fora)))
+
+def testa_cadastro(novo_ctx, url):
+    def cadastra(marca):
+        n = Nuvem()
+        g = abre(novo_ctx(), url, {'S': {}, 'pend': {}}, n)
+        g.wait_for_selector('.cdn')
+        g.fill('#pf-nome', 'Ana')
+        for _ in range(20):
+            if g.locator('.cf2').count():
+                break
+            for m in marca:
+                if g.locator(f'[data-a=cadM][data-v={m}]').count():
+                    g.click(f'[data-a=cadM][data-v={m}]')
+            g.click('[data-a=cadOk]')
+            g.wait_for_timeout(100)
+        g.click('[data-a=cadOk]')
+        g.wait_for_selector('.pto')
+        S = salvo(g)
+        return g, [x for x in S.values() if x['k'] == 'f'], [x for x in S.values() if x['k'] == 'd']
+
+    g, f, d = cadastra([])
+    ok('cadastro termina com ficha e dieta montadas', len(f) >= 2 and len(d) == 1 and len(d[0]['ref']) >= 4, (len(f), len(d)))
+    g.click('[data-a=cadFim]')
+    ok('começa no Meu dia já com o plano', g.locator('.ev.r').count() >= 4 and g.locator('.fixo [data-a=vai]').count() == 1)
+    g, f, d = cadastra(['lact', 'glut', 'cast'])
+    tem = {i['i'] for r in d[0]['ref'] for i in r['it']}
+    ok('dieta sai sem o que a pessoa não come', not tem & {'448', '449', 'r1', 'r3', 'r4', 'r18', '53', '63', 'r17', 'r10', '7', '588', '589', 'r6'}, tem)
+    g, f, d = cadastra(['trans'])
+    ok('transtorno alimentar: não monta dieta nem mostra calorias', not d and 'kcal' not in g.inner_text('body').lower())
+    g, f, d = cadastra(['gravida'])
+    ok('gravidez: espera a liberação do médico', not d and not f)
 
 def testa_conta(novo_ctx, url):
     n = Nuvem()
