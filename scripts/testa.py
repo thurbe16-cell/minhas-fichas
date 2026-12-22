@@ -299,7 +299,7 @@ def testa_extras(novo_ctx, url):
     ok('repete o dia inteiro', len(j['ex']) == 1 and j['ref']['c']['it'][0]['c'] == 1, j)
 
     # código de barras, com o banco de produtos de mentira
-    prod = {'product': {'product_name': 'Bebida láctea', 'brands': 'Marca', 'serving_quantity': 200, 'allergens_tags': ['en:milk'],
+    prod = {'product': {'product_name': 'Bebida láctea', 'brands': 'Marca', 'product_quantity': 250, 'allergens_tags': ['en:milk'],
                         'nutriments': {'energy-kcal_100g': 83, 'proteins_100g': 2.1, 'carbohydrates_100g': 14.2, 'fat_100g': 2.2}}}
     def banco(rota):
         rota.fulfill(status=200 if '7891000100103' in rota.request.url else 404, headers={'access-control-allow-origin': '*'}, content_type='application/json',
@@ -320,10 +320,10 @@ def testa_extras(novo_ctx, url):
     digita('7891000100103')
     g.wait_for_selector('[data-a=pSim]')
     ok('avisa o que a pessoa não come', 'Contém leite' in g.inner_text('dialog'))
+    ok('mostra o valor da embalagem inteira', '35,5 g' in g.inner_text('#pvv') and '250' in g.inner_text('#pvv'), g.inner_text('#pvv'))
     g.click('[data-a=pSim]')
-    g.click('[data-a=dSalva]')
     j = salvo(g)['j2026-12-22']
-    ok('produto lido entra no dia', len(j['ex']) == 1 and j['ex'][0]['g'] == 200, j)
+    ok('produto lido entra no dia', len(j['ex']) == 1 and j['ex'][0]['g'] == 250, j)
     g.wait_for_timeout(500)
     digita('78912939')
     g.wait_for_selector('#an')
