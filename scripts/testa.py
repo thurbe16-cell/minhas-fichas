@@ -164,6 +164,7 @@ def testa(novo_ctx, url):
     ok('abre sem internet com os dados', salvo(g).keys() == antes.keys())
 
     testa_cadastro(novo_ctx, url)
+    testa_pular(novo_ctx, url)
     testa_conta(novo_ctx, url)
 
     g = abre(novo_ctx(), url, dados('trans'))
@@ -214,6 +215,32 @@ def testa_cadastro(novo_ctx, url):
     ok('transtorno alimentar: não monta dieta nem mostra calorias', not d and 'kcal' not in g.inner_text('body').lower())
     g, f, d = cadastra(['gravida'])
     ok('gravidez: espera a liberação do médico', not d and not f)
+
+def testa_pular(novo_ctx, url):
+    d = dados()
+    e = d['S']['f1']['ex'][0]
+    d['S']['f1']['ex'] = [dict(e), {**e, 'i': '114', 'n': 'Elevação lateral com halteres'}]
+    g = abre(novo_ctx(), url, d)
+    g.click('.fixo [data-a=vai]')
+    g.click('.amos [data-a=tNao]')
+    ok('pular leva ao próximo exercício', 'Elevação' in g.inner_text('.amos .big'), g.inner_text('.amos .big'))
+    g.click('[data-a=tLista]')
+    g.click('[data-a=tVaiEx][data-v="0"]')
+    a = salvo(g)['ativo']['ex'][0]
+    ok('dá para voltar ao exercício pulado', len(a['sets']) == 2 and 'pul' not in a, a)
+    g.click('.amos [data-a=tNao]')
+    g.click('.amos [data-a=tPeso]')
+    g.click('main [data-a=tVai]')
+    g.click('[data-a=tFim]')
+    g.click('[data-a=tOk]')
+    g.click('[data-a=pula]')
+    g.click('[data-a=tLista]')
+    g.click('dialog [data-a=tNao]')
+    g.click('[data-a=conclui]')
+    s = next(x for x in salvo(g).values() if x['k'] == 's')
+    ok('o treino guarda o que não foi feito', len(s['ex']) == 1 and len(s['ex'][0]['sets']) == 1 and len(s['pul']) == 2 and 'fez 1 de 2' in s['pul'][1], s)
+    g.click('[data-a=fimVe]')
+    g.wait_for_selector('text=Não fez neste dia')
 
 def testa_conta(novo_ctx, url):
     n = Nuvem()
