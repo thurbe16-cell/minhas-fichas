@@ -190,35 +190,54 @@ def testa(novo_ctx, url):
     testa_conta(novo_ctx, url)
     fecha()
 
-    # meta sob medida: 5 semanas comendo a meta sem o peso mudar pede uma meta menor, só com a permissão da pessoa
-    def meses(cond=None, nasc='1994-05-01'):
-        d = dados(cond)
-        S = d['S']
-        S['per'].update(sx='f', alt=165, nasc=nasc, obj='perder', dias='3')
-        S['cfg']['meta'] = {'kcal': 1880, 'p': 130, 'c': 200, 'g': 58, 'agua': 2500}
-        S['al1'] = {'id': 'al1', 'k': 'al', 'rev': 1, 'n': 'Conta', 'v': [188, 10, 20, 5]}
-        for k in range(40, 0, -1):
-            x = (datetime.date(2026, 12, 22) - datetime.timedelta(days=k)).isoformat()
-            S['j' + x] = {'id': 'j' + x, 'k': 'j', 'rev': 1, 'd': x, 'ref': {}, 'agua': 0, 'peso': 72 + (k % 3 - 1) * .3,
-                          'ex': [{'i': 'al1', 'n': 'Conta', 'g': 1000}]}
+    # dieta e ficha evoluem só com o sim da pessoa
+    def evolui(cond=None, peso=66, alvo=None, dieta='Minha dieta', man=0, lim=None, semanas=9):
+        d, S, dia = dados(cond), None, 864 * 10**5
+        S, agora = d['S'], int(datetime.datetime.fromisoformat('2026-12-22T08:40:00-03:00').timestamp() * 1000)
+        S['per'].update(sx='f', alt=165, nasc='1994-05-01', obj='perder', dias='3', alvo=alvo, lim=lim or [])
+        S['cfg'].update(metaMan=man, meta={'kcal': 1880, 'p': 144, 'c': 194, 'g': 58, 'agua': 2500},
+                        corpo={'sx': 'f', 'atv': '1.55', 'obj': 'perder', 'peso': '72', 'alt': '165', 'id': '32'})
+        S['d1'].update(nome=dieta, ref=[{'id': 'a', 'h': '12:30', 'n': 'Almoço', 'it': [
+            {'i': '3', 'n': 'Arroz branco cozido', 'g': 500}, {'i': '53', 'n': 'Pão francês', 'g': 150},
+            {'i': '410', 'n': 'Peito de frango grelhado', 'g': 500}]}])
+        S['j2026-12-20'] = {'id': 'j2026-12-20', 'k': 'j', 'rev': 1, 'd': '2026-12-20', 'ref': {}, 'ex': [], 'agua': 0, 'peso': peso}
+        cat = {str(x['i']): x['n'] for x in json.loads((R / 'exercicios.json').read_text())}
+        S['f1'].update(auto=1, ex=[{'i': i, 'n': cat[i], 's': 3, 'r': '10-12', 'd': 60, 'kg': ''} for i in ('184', '180', '190', '306', '114', '94')])
+        for k in range(semanas * 2):
+            f = agora - int(k * 3.5 * dia) - dia
+            S[f's{k}'] = {'id': f's{k}', 'k': 's', 'rev': 1, 'fid': 'f1', 'nome': 'Ficha', 'ini': f - 1800000, 'fim': f,
+                          'ex': [{'i': '184', 'n': 'x', 'meta': '10-12', 'sets': [{'kg': '40', 'r': '10', 'ok': 1}]}]}
         return d
-    g = abre(novo_ctx(), url, meses())
-    g.click('.avm')
+    g = abre(novo_ctx(), url, evolui(lim=['ombro']))
     a = salvo(g)
-    g.click('[data-a=sbS]')
+    g.click('[data-a=evD]')
+    ok('dieta explica a mudança de peso', '72 para 66 kg' in g.inner_text('dialog'), g.inner_text('dialog'))
+    g.click('[data-a=evDS]')
     b = salvo(g)
-    ok('meta sob medida desce pouco e só quando a pessoa aceita', a['cfg']['meta']['kcal'] == 1880 and 1680 <= b['cfg']['meta']['kcal'] < 1880, b['cfg'])
-    ok('a dieta acompanha a meta', b['d1']['ref'] != a['d1']['ref'], b['d1'])
-    ok('recomeça a contagem depois de mudar', '0 de 8' in g.inner_text('.sbm'), g.inner_text('.sbm'))
+    ok('dieta acompanha o peso', 1700 < b['cfg']['meta']['kcal'] < 1880 and b['d1']['ref'][0]['it'][0]['g'] < 500 and b['d1']['ref'][0]['it'][2]['g'] == 500, b['d1'])
+    ok('não insiste depois de aceitar', g.locator('[data-a=evD]').count() == 0)
     g.click('[data-a=desfaz]')
     b = salvo(g)
-    ok('desfazer devolve meta e dieta', b['cfg']['meta'] == a['cfg']['meta'] and b['d1']['ref'] == a['d1']['ref'], b['cfg'])
-    for quem, d in (('transtorno', meses('trans')), ('gravidez', meses('gravida')), ('problema no coração', meses('cora')), ('menor de idade', meses(nasc='2010-01-01'))):
+    ok('desfazer devolve a dieta e a meta', b['d1']['ref'] == a['d1']['ref'] and b['cfg']['meta'] == a['cfg']['meta'], b['d1'])
+    g.click('[data-a=evF]')
+    g.click('[data-a=evFS]')
+    b = salvo(g)['f1']['ex']
+    i = [e['i'] for e in b]
+    ok('ficha mantém os dois primeiros e troca até três', i[:2] == ['184', '180'] and 1 <= sum(x != y['i'] for x, y in zip(i, a['f1']['ex'])) <= 3 and len(set(i)) == 6 and b[0]['s'] == 4, b)
+    ok('ficha não insiste depois de aceitar', g.locator('[data-a=evF]').count() == 0)
+    g.click('[data-a=desfaz]')
+    ok('desfazer devolve a ficha', salvo(g)['f1']['ex'] == a['f1']['ex'])
+    g = abre(novo_ctx(), url, evolui(alvo=66))
+    g.click('[data-a=evD]')
+    g.click('[data-a=evDS]')
+    b = salvo(g)
+    ok('chegou ao peso desejado: passa a manter', b['per']['obj'] == 'manter' and b['cfg']['meta']['kcal'] > 1880, b['cfg'])
+    for quem, d, bot in (('dieta do nutricionista', evolui(dieta='Dieta do nutricionista'), 'evD'), ('meta digitada', evolui(man=1), 'evD'),
+                         ('peso quase igual', evolui(peso=70.5), 'evD'), ('transtorno', evolui('trans'), 'evD'), ('gravidez', evolui('gravida'), 'evD'),
+                         ('problema nos rins', evolui('rim'), 'evD'), ('problema no coração', evolui('cora'), 'evF'), ('poucas semanas', evolui(semanas=5), 'evF')):
         g = abre(novo_ctx(), url, d)
-        g.wait_for_selector('nav')
-        g.click('nav [data-v=hist]')
-        g.click('[data-a=ir][data-v=evod]')
-        ok('meta sob medida não aparece com ' + quem, g.locator('.sbm, .avm').count() == 0)
+        g.wait_for_selector('.dcab')
+        ok(('dieta' if bot == 'evD' else 'ficha') + ' não muda com ' + quem, g.locator(f'[data-a={bot}]').count() == 0)
     fecha()
 
     # evolução: vazia, com treino feito, e medidas comparadas com a primeira
