@@ -1,6 +1,6 @@
 # Fibra
 
-App de treino e dieta, pensado principalmente para mulheres, usado no iPhone, pela Tela de Início. O dono não programa: responda em português do Brasil, sem jargão, com o resultado primeiro, e diga o que não foi testado em um iPhone de verdade.
+App de treino e dieta para todo mundo, usado no iPhone, pela Tela de Início. O dono não programa: responda em português do Brasil, sem jargão, com o resultado primeiro, e diga o que não foi testado em um iPhone de verdade.
 
 ## Publicar
 
@@ -28,6 +28,8 @@ O GitHub Pages serve a raiz da branch `main`, então um push nela já muda o sit
 - Os créditos do README e do app (MoveKit, TACO, Open Food Facts, Saira) são exigidos pelas licenças.
 
 ## Desenho aprovado por ele
+
+O app nasceu pensado para mulheres e em dezembro de 2026 passou a ser para todos. Ele gostou do toque feminino e quer manter: água, curvas suaves, as cores à escolha e o tom acolhedor. O que depende de sexo ou de objetivo vem do cadastro de cada pessoa.
 
 A anilha âmbar enchendo de água é a marca: ícone e tela de entrada. Ele recusou a primeira entrada, de título, frase e dois campos, por parecer genérica.
 
