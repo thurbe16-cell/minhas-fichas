@@ -26,7 +26,7 @@ O GitHub Pages serve a raiz da branch `main`, então um push nela já muda o sit
 - O texto de Privacidade (`privH`) descreve o que o app guarda e manda para fora. Mudou isso, mude o texto.
 - No iPhone, o Safari e a Tela de Início guardam dados separados. Por isso a tela de instalação vem antes do cadastro.
 - O repositório é público. A chave de assinatura do Android e o zip do projeto dela ficam fora daqui, porque quem tiver a chave consegue assinar um app falso como se fosse este.
-- Os créditos do README e do app (MoveKit, TACO, Open Food Facts, Saira) são exigidos pelas licenças.
+- Os créditos do README e do app (MoveKit, TACO, Open Food Facts, Saira, MuscleMap) são exigidos pelas licenças.
 
 ## Desenho aprovado por ele
 
@@ -39,6 +39,8 @@ Petróleo com âmbar é o padrão do treino; em Perfil, "Cor do app", cada pesso
 No padrão, treino em petróleo com âmbar e dieta em verde, com a tela enchendo como um copo, de baixo para cima. A água é lisa e gráfica: ele recusou versões realistas ou com textura. As rodas de números giram no ritmo das do iPhone.
 
 Na Evolução, a semana são sete copos com a mesma água, e a cor de destaque marca só o que a pessoa ganhou: ele estranhou o dia de hoje em amarelo. As medidas ficam ali; quem marca transtorno alimentar as vê só no Perfil, sem comparação em destaque.
+
+Os músculos da Evolução usam o mapa liso do MuscleMap (`corpos.json`), de homem ou de mulher conforme o cadastro. As animações do openGym, que ele também mostrou, são da Gym visual e não podem ser usadas aqui.
 
 No fim do treino, a montanha é a semana: a bandeira sobe a cada treino e o topo são os dias que a pessoa marcou no cadastro. Ele não quis mais um copo ali, porque já há dois no app.
 

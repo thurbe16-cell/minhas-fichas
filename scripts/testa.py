@@ -207,6 +207,8 @@ def testa(novo_ctx, url):
     g.click('[data-a=pfOk]')
     x = g.inner_text('#app')
     ok('evolução mostra semana, carga e medidas', all(p in x for p in ('em movimento', '40 para', '55 kg', '77,5', '−2,5', 'Bíceps')) and 'metros' not in x, x)
+    g.wait_for_selector('.cor2 path', state='attached')
+    ok('mapa do corpo segue o cadastro e pinta o que treinou', g.evaluate("""(() => { const o = JSON.parse(localStorage.fichas1), f = o.S.per?.sx === 'f'; return document.querySelector('.cor2 svg').getAttribute('viewBox') === (f ? '0 0 650 1450' : '0 95 727 1280') && document.querySelectorAll('.cor2 .n1 path').length > 0 })()"""))
     g.click('[data-a=todosH]')
     ok('lista completa de treinos abre', g.locator('dialog .lst .ex').count() == 2)
     g.click('dialog [data-a=fecha]')
