@@ -1,0 +1,5 @@
+*.jks
+chave-senha.txt
+*PRIVADO*
+*.apk
+__pycache__/
