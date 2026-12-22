@@ -1,5 +1,5 @@
 """Abre o app em um Chrome sem tela e confere o que não pode quebrar. Uso na skill verify."""
-import argparse, functools, http.server, json, pathlib, shutil, subprocess, sys, threading
+import argparse, datetime, functools, http.server, json, pathlib, shutil, subprocess, sys, threading
 from playwright.sync_api import sync_playwright
 import versao
 
@@ -188,6 +188,37 @@ def testa(novo_ctx, url):
     testa_extras(novo_ctx, url)
     fecha()
     testa_conta(novo_ctx, url)
+    fecha()
+
+    # meta sob medida: 5 semanas comendo a meta sem o peso mudar pede uma meta menor, só com a permissão da pessoa
+    def meses(cond=None, nasc='1994-05-01'):
+        d = dados(cond)
+        S = d['S']
+        S['per'].update(sx='f', alt=165, nasc=nasc, obj='perder', dias='3')
+        S['cfg']['meta'] = {'kcal': 1880, 'p': 130, 'c': 200, 'g': 58, 'agua': 2500}
+        S['al1'] = {'id': 'al1', 'k': 'al', 'rev': 1, 'n': 'Conta', 'v': [188, 10, 20, 5]}
+        for k in range(40, 0, -1):
+            x = (datetime.date(2026, 12, 22) - datetime.timedelta(days=k)).isoformat()
+            S['j' + x] = {'id': 'j' + x, 'k': 'j', 'rev': 1, 'd': x, 'ref': {}, 'agua': 0, 'peso': 72 + (k % 3 - 1) * .3,
+                          'ex': [{'i': 'al1', 'n': 'Conta', 'g': 1000}]}
+        return d
+    g = abre(novo_ctx(), url, meses())
+    g.click('.avm')
+    a = salvo(g)
+    g.click('[data-a=sbS]')
+    b = salvo(g)
+    ok('meta sob medida desce pouco e só quando a pessoa aceita', a['cfg']['meta']['kcal'] == 1880 and 1680 <= b['cfg']['meta']['kcal'] < 1880, b['cfg'])
+    ok('a dieta acompanha a meta', b['d1']['ref'] != a['d1']['ref'], b['d1'])
+    ok('recomeça a contagem depois de mudar', '0 de 8' in g.inner_text('.sbm'), g.inner_text('.sbm'))
+    g.click('[data-a=desfaz]')
+    b = salvo(g)
+    ok('desfazer devolve meta e dieta', b['cfg']['meta'] == a['cfg']['meta'] and b['d1']['ref'] == a['d1']['ref'], b['cfg'])
+    for quem, d in (('transtorno', meses('trans')), ('gravidez', meses('gravida')), ('problema no coração', meses('cora')), ('menor de idade', meses(nasc='2010-01-01'))):
+        g = abre(novo_ctx(), url, d)
+        g.wait_for_selector('nav')
+        g.click('nav [data-v=hist]')
+        g.click('[data-a=ir][data-v=evod]')
+        ok('meta sob medida não aparece com ' + quem, g.locator('.sbm, .avm').count() == 0)
     fecha()
 
     # evolução: vazia, com treino feito, e medidas comparadas com a primeira
