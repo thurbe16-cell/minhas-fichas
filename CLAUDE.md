@@ -1,6 +1,6 @@
-# Minhas fichas
+# Fibra
 
-App de treino e dieta usado no iPhone, pela Tela de Início. O dono não programa: responda em português do Brasil, sem jargão, com o resultado primeiro, e diga o que não foi testado em um iPhone de verdade.
+App de treino e dieta, pensado principalmente para mulheres, usado no iPhone, pela Tela de Início. O dono não programa: responda em português do Brasil, sem jargão, com o resultado primeiro, e diga o que não foi testado em um iPhone de verdade.
 
 ## Publicar
 
@@ -12,6 +12,7 @@ O GitHub Pages serve a raiz da branch `main`, então um push nela já muda o sit
 
 ## O que o código não mostra
 
+- O app se chamava "Minhas fichas". O repositório, o link, o projeto Supabase, as chaves do localStorage e o `app` da cópia de dados mantêm o nome antigo, para não perder dados nem quebrar o ícone de quem já instalou.
 - Os dados ficam no aparelho (localStorage `fichas1`) e na conta da pessoa, no projeto Supabase "Minhas fichas" (`wrxybqpvbjmfgvzxcpfl`). O aparelho manda e o servidor é a cópia, para funcionar sem internet. Uma mudança de formato precisa continuar lendo o que já está salvo nos dois lados.
 - O projeto Supabase "Consultório", na mesma conta, é de outro assunto: não use nem altere.
 - Só entra quem ele libera, com código de uso único gerado em Perfil, "Quem pode entrar". O código também serve para quem esqueceu a senha, porque o e-mail grátis do Supabase só chega a membros da equipe. Se ele mesmo perder a senha, gere um código novo para a linha `dono` de `interno.liberados`.

@@ -1,6 +1,6 @@
 ---
 name: verify
-description: Confere uma mudança no app Minhas fichas abrindo-o em um Chrome sem tela, com dados inventados. Use depois de mudar o index.html ou outro arquivo do app e antes de publicar.
+description: Confere uma mudança no app Fibra abrindo-o em um Chrome sem tela, com dados inventados. Use depois de mudar o index.html ou outro arquivo do app e antes de publicar.
 ---
 
 # Conferir uma mudança

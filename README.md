@@ -1,4 +1,4 @@
-# Minhas fichas
+# Fibra
 
 App de treino e dieta em português. Funciona no navegador e na Tela de Início, também sem internet. Os dados ficam no aparelho e na conta de quem usa; a entrada é por convite.
 
