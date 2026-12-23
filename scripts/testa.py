@@ -185,6 +185,7 @@ def testa(novo_ctx, url):
     fecha()
     testa_pular(novo_ctx, url)
     testa_troca(novo_ctx, url)
+    testa_equivalentes(novo_ctx, url)
     fecha()
     testa_extras(novo_ctx, url)
     fecha()
@@ -380,6 +381,34 @@ def testa_troca(novo_ctx, url):
     ok('a atividade nova também pode ficar no lugar do treino', g.locator(plano).count() == 0)
     g.click('[data-a=desfaz]')
     ok('desfazer a troca tira a atividade e devolve o treino', g.locator(plano).count() == 1 and sum(x['k'] == 'v' and x.get('n') is not None for x in salvo(g).values()) == 2, salvo(g))
+
+def testa_equivalentes(novo_ctx, url):
+    def trocas(ref, i, n, q, **per):
+        d = dados()
+        d['S']['per'].update(per)
+        d['S']['d1']['ref'] = [{'id': 'z', 'h': '', 'n': ref, 'it': [{'i': i, 'n': n, 'g': q}]}]
+        g = abre(novo_ctx(), url, d)
+        g.click('nav [data-v=dieta]')
+        g.click('#cnt')
+        g.click('[data-a=ir][data-v=plano]')
+        g.click('[data-a=dIt]')
+        g.click('[data-a=dTroca]')
+        return g, g.inner_text('dialog')
+    g, t = trocas('Café da manhã', 'r1', 'Leite integral', 200)
+    ok('leite troca por iogurte e queijo, não por molho', 'Iogurte' in t and 'Queijo' in t and 'omate' not in t and 'Arroz' not in t, t)
+    g.click('[data-a=dEq][data-v="448"]')
+    g.click('[data-a=dSalva]')
+    ok('a troca fica no plano', salvo(g)['d1']['ref'][0]['it'][0]['i'] == '448', salvo(g)['d1'])
+    g, t = trocas('Café da manhã', '53', 'Pão francês', 50)
+    ok('pão no café troca por tapioca e não por arroz', 'tapioca' in t and 'Arroz' not in t, t)
+    g, t = trocas('Almoço', '3', 'Arroz branco cozido', 125)
+    ok('arroz no almoço troca por batata e não por pão', 'Batata cozida' in t and 'Pão' not in t, t)
+    g, t = trocas('Almoço', '410', 'Peito de frango grelhado', 100, rest=['veg'])
+    ok('vegetariano não recebe carne na troca', ('Ovo' in t or 'Soja' in t) and not any(x in t for x in ('Patinho', 'Tilápia', 'Lombo')), t)
+    g, t = trocas('Café da manhã', 'r1', 'Leite integral', 200, alerg='leite de vaca')
+    ok('alergia escrita tira o alimento das trocas', 'soja' in t and 'Iogurte' not in t and 'Queijo' not in t, t)
+    g, t = trocas('Café da manhã', '53', 'Pão francês', 50, cond=['trans'])
+    ok('transtorno alimentar: trocas sem calorias', 'tapioca' in t and 'kcal' not in t and 'calorias' not in t, t)
 
 def testa_extras(novo_ctx, url):
     # trocar de exercício só hoje

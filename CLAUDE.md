@@ -22,6 +22,7 @@ O GitHub Pages serve a raiz da branch `main`, então um push nela já muda o sit
 - A meta usa só a conta básica do cadastro (`calcula`). Ele recusou corrigi-la pelo que a pessoa anota, porque quem esquece de anotar receberia uma meta errada.
 - O que evolui é a dieta (`dietaNova`: peso mudou 3 kg ou chegou ao desejado) e a ficha (`faseNova`: 8 semanas e 60% dos treinos). Sempre com prévia, o sim da pessoa e desfazer. A dieta colada do nutricionista e a meta digitada à mão não mudam; `bloq()` e `pedeLib()` não recebem sugestão.
 - No "Meu dia", tirar ou trocar o treino vale só para aquele dia (`st` no registro do dia). A ficha continua sendo a próxima e o lembrete do treino não toca.
+- As trocas por equivalente (`equiv`) só saem dos grupos em `GRT`, conforme a refeição: ele viu leite virar molho de tomate quando a conta olhava só os nutrientes. Alimento novo ali também precisa entrar em `NAO`.
 - Ele não quer acompanhamento de ciclo menstrual no app.
 - O app funciona sem internet, então tudo o que ele carrega fica neste repositório, inclusive a letra. Só três coisas conversam com fora: a conta, os lembretes e a busca do produto pelo código de barras no Open Food Facts. O leitor de código (pasta `leitor/`, zxing-wasm, MIT) só é baixado quando a pessoa o abre.
 - Lembretes: o banco roda `interno.avisa()` a cada minuto e chama a função `avisos`, que envia. As chaves nasceram no servidor e ficam em `interno.chaves`; trocar a `push_privada` desliga os lembretes de todo mundo.
