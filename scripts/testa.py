@@ -186,6 +186,7 @@ def testa(novo_ctx, url):
     testa_pular(novo_ctx, url)
     testa_troca(novo_ctx, url)
     testa_equivalentes(novo_ctx, url)
+    testa_media(novo_ctx, url)
     fecha()
     testa_extras(novo_ctx, url)
     fecha()
@@ -409,6 +410,22 @@ def testa_equivalentes(novo_ctx, url):
     ok('alergia escrita tira o alimento das trocas', 'soja' in t and 'Iogurte' not in t and 'Queijo' not in t, t)
     g, t = trocas('Café da manhã', '53', 'Pão francês', 50, cond=['trans'])
     ok('transtorno alimentar: trocas sem calorias', 'tapioca' in t and 'kcal' not in t and 'calorias' not in t, t)
+
+def testa_media(novo_ctx, url):
+    def evo(cond=None):
+        d = dados(cond)
+        for dia, g in (('2026-12-20', 500), ('2026-12-21', 700), ('2026-12-22', 100)):
+            d['S']['j' + dia] = {'id': 'j' + dia, 'k': 'j', 'rev': 1, 'd': dia, 'ref': {}, 'agua': 0, 'peso': 70,
+                                 'ex': [{'i': '3', 'n': 'Arroz branco cozido', 'g': g}]}
+        g = abre(novo_ctx(), url, d)
+        g.click('nav [data-v=hist]')
+        g.click('[data-a=ir][data-v=evod]')
+        g.wait_for_timeout(1500)
+        return g.inner_text('main')
+    t = evo()
+    ok('a média de calorias não conta o dia de hoje', '768 kcal' in t, t)
+    t = evo('trans')
+    ok('transtorno alimentar: evolução da alimentação só com o peso', 'Peso' in t and 'kcal' not in t and 'Proteína' not in t, t)
 
 def testa_extras(novo_ctx, url):
     # trocar de exercício só hoje
