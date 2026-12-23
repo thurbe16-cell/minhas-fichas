@@ -184,6 +184,7 @@ def testa(novo_ctx, url):
     testa_cadastro(novo_ctx, url)
     fecha()
     testa_pular(novo_ctx, url)
+    testa_troca(novo_ctx, url)
     fecha()
     testa_extras(novo_ctx, url)
     fecha()
@@ -350,6 +351,35 @@ def testa_pular(novo_ctx, url):
     ok('o treino guarda o que não foi feito', len(s['ex']) == 1 and len(s['ex'][0]['sets']) == 1 and len(s['pul']) == 2 and 'fez 1 de 2' in s['pul'][1], s)
     g.click('[data-a=fimVe]')
     g.wait_for_selector('text=Não fez neste dia')
+
+def testa_troca(novo_ctx, url):
+    plano = '[data-ev=treino]'
+    g = abre(novo_ctx(), url, dados())
+    g.click(plano)
+    g.click('[data-a=hTroca]')
+    g.click('[data-a=aT][data-v="Natação"]')
+    g.click('[data-a=aOk]')
+    S = salvo(g)
+    ok('trocar o treino deixa só a outra atividade', g.locator(plano).count() == 0 and [x['n'] for x in S.values() if x['k'] == 'v'] == ['Natação'] and all('no' not in x for x in S.values()), S)
+    g.reload()
+    g.wait_for_selector('.dcab')
+    ok('a troca continua depois de reabrir', g.locator(plano).count() == 0)
+    g.click('[data-a=hVolta]')
+    ok('dá para pôr o treino de volta', g.locator(plano).count() == 1)
+    g.click(plano)
+    g.click('[data-a=hTira]')
+    ok('dá para tirar o treino do dia', g.locator(plano).count() == 0)
+    g.click('[data-a=desfaz]')
+    ok('desfazer devolve o treino', g.locator(plano).count() == 1)
+    g.click('[data-a=aNova]')
+    g.click('[data-a=aOk]')
+    ok('atividade a mais mantém o treino', g.locator(plano).count() == 1)
+    g.click('[data-a=aNova]')
+    g.click('[data-a=aNo][data-v="1"]')
+    g.click('[data-a=aOk]')
+    ok('a atividade nova também pode ficar no lugar do treino', g.locator(plano).count() == 0)
+    g.click('[data-a=desfaz]')
+    ok('desfazer a troca tira a atividade e devolve o treino', g.locator(plano).count() == 1 and sum(x['k'] == 'v' and x.get('n') is not None for x in salvo(g).values()) == 2, salvo(g))
 
 def testa_extras(novo_ctx, url):
     # trocar de exercício só hoje

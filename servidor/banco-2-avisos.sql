@@ -83,6 +83,7 @@ begin
        and not exists (select 1 from public.itens i where i.dono = dia.dono and i.id ~ '^s' and i.dados ->> 'k' = 's'
                         and to_char(to_timestamp((i.dados ->> 'fim')::numeric / 1000) at time zone fuso, 'YYYY-MM-DD') = d)
        and not exists (select 1 from public.itens i where i.dono = dia.dono and i.id = 'ativo' and i.dados is not null)
+       and coalesce(j ->> 'st', '0') <> '1'
     union all
     select dono, 'r-' || (r ->> 'id') || '-' || d, left(r ->> 'n', 40), 'Toque para marcar o que comeu.', 'dieta'
       from dia, jsonb_array_elements(refeicoes) r
