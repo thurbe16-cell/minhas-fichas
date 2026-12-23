@@ -133,7 +133,7 @@ def testa(novo_ctx, url):
     g.click('[data-a=cpIt] >> nth=0')
     j = next(x for x in salvo(g).values() if x['k'] == 'j')
     ok('marca só um alimento do plano', [i.get('c', 0) for i in j['ref']['c']['it']] == [1, 0] and not j['ref']['c']['ok'], j)
-    g.click('#cnt')
+    g.click('.cbar [data-v=diario]')
     g.wait_for_selector('.resumo')
     g.wait_for_timeout(1200)
     ok('diário soma só o que foi comido', g.inner_text('.resumo .num').startswith('146'), g.inner_text('.resumo .num'))
@@ -274,14 +274,14 @@ def testa(novo_ctx, url):
     g.click('[data-a=cpIt] >> nth=0')
     g.wait_for_timeout(500)
     telas['copo'] = g.inner_text('body')
-    for sel in ('#cnt', '[data-a=ir][data-v=plano]', '[data-a=ir][data-v=alimentos]', 'nav [data-v=hist]',
+    for sel in ('.cbar [data-v=diario]', '[data-a=ir][data-v=plano]', '[data-a=ir][data-v=alimentos]', 'nav [data-v=hist]',
                 '[data-a=ir][data-v=evod]', 'nav [data-v=fichas]', '[data-a=ini][data-v=sem]'):
         g.click(sel)
         g.wait_for_timeout(400)
         telas[sel] = g.inner_text('body')
     # 146 é o valor do ovo marcado: pega também um número que sobre sem a palavra kcal
     g.click('nav [data-v=dieta]')
-    g.click('#cnt')
+    g.click('.cbar [data-v=diario]')
     g.click('[data-a=dAdd] >> nth=0')
     telas['busca'] = g.inner_text('dialog')
     g.click('[data-a=dPega] >> nth=0')
@@ -389,7 +389,7 @@ def testa_equivalentes(novo_ctx, url):
         d['S']['d1']['ref'] = [{'id': 'z', 'h': '', 'n': ref, 'it': [{'i': i, 'n': n, 'g': q}]}]
         g = abre(novo_ctx(), url, d)
         g.click('nav [data-v=dieta]')
-        g.click('#cnt')
+        g.click('.cbar [data-v=diario]')
         g.click('[data-a=ir][data-v=plano]')
         g.click('[data-a=dIt]')
         g.click('[data-a=dTroca]')
@@ -430,7 +430,7 @@ def testa_extras(novo_ctx, url):
     c = salvo(g)['j2026-12-22']['ref']['c']
     ok('igual a ontem repete só o que foi comido', [(x['g'], x.get('c', 0)) for x in c['it']] == [(150, 1), (50, 0)] and not c['ok'], c)
     g.click('[data-a=cpDesfaz]')
-    g.click('#cnt')
+    g.click('.cbar [data-v=diario]')
     g.click('[data-a=dOnt]')
     j = salvo(g)['j2026-12-22']
     ok('repete o dia inteiro', len(j['ex']) == 1 and j['ref']['c']['it'][0]['c'] == 1, j)

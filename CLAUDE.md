@@ -42,6 +42,8 @@ Petróleo com âmbar é o padrão do treino; em Perfil, "Cor do app", cada pesso
 
 No padrão, treino em petróleo com âmbar e dieta em verde, com a tela enchendo como um copo, de baixo para cima. A água é lisa e gráfica: ele recusou versões realistas ou com textura. As rodas de números giram no ritmo das do iPhone.
 
+O copo leva no topo a mesma barra das outras telas da Dieta (Copo, Diário, Plano, Alimentos). Antes só havia um "Ver o dia", e ele achou os dados escondidos.
+
 Na Evolução, a semana são sete copos com a mesma água, e a cor de destaque marca só o que a pessoa ganhou: ele estranhou o dia de hoje em amarelo. As medidas ficam ali; quem marca transtorno alimentar as vê só no Perfil, sem comparação em destaque.
 
 Os músculos da Evolução usam o mapa liso do MuscleMap (`corpos.json`), de homem ou de mulher conforme o cadastro. As animações do openGym, que ele também mostrou, são da Gym visual e não podem ser usadas aqui.
